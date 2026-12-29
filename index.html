@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RiverLab · 德州扑克牌局分析</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="logo.svg">
+  <script defer src="poker.js"></script>
+  <script defer src="strategy.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a href="#table" class="brand"><img src="logo.svg" width="38" height="38" alt="">River<span>Lab</span></a>
+    <nav>
+      <a href="#table"><i data-icon="chart"></i>牌局分析</a>
+      <a href="#matrix"><i data-icon="grid"></i>起手牌表</a>
+      <a href="#cases"><i data-icon="stack"></i>经典牌局</a>
+    </nav>
+    <button class="help" id="help"><i data-icon="help"></i>使用说明</button>
+  </div>
+</header>
+<main class="wrap">
+  <section id="table">
+    <div class="heading">
+      <h1>牌局分析</h1>
+      <div class="actions">
+        <button class="secondary" id="reset"><i data-icon="reset"></i>重置</button>
+        <button class="primary" id="random"><i data-icon="shuffle"></i>随机发牌</button>
+      </div>
+    </div>
+    <div class="layout">
+      <div class="column">
+        <section class="surface">
+          <div id="chips" aria-hidden="true"></div>
+          <div class="street" id="street"></div>
+          <button id="undo" hidden><i data-icon="back"></i>退一街</button>
+          <div class="caption">公共牌</div>
+          <div class="cards" id="board"></div>
+          <div class="caption">我的手牌</div>
+          <div class="cards" id="hero"></div>
+          <button id="edit"><i data-icon="pen"></i>编辑牌面</button>
+        </section>
+        <section class="panel options">
+          <div class="row">
+            <h2><i data-icon="sliders"></i>牌局设置</h2>
+            <button id="villain"></button>
+          </div>
+          <div class="form">
+            <div><label for="players">对手人数</label>
+              <div class="field"><button id="minus" aria-label="减少对手">−</button><output id="players"></output><button id="plus" aria-label="增加对手">+</button></div>
+            </div>
+            <div><label for="position">我的位置</label>
+              <div class="field"><select id="position">
+                <option value="BTN">按钮位 (BTN)</option><option value="CO">关煞位 (CO)</option>
+                <option value="MP">中间位 (MP)</option><option value="UTG">枪口位 (UTG)</option>
+                <option value="SB">小盲位 (SB)</option><option value="BB">大盲位 (BB)</option>
+              </select><i data-icon="down"></i></div>
+            </div>
+            <div><label for="pot">当前底池 <button id="potHelp" aria-label="底池如何填写"><i data-icon="info"></i></button></label>
+              <div class="field"><input type="number" id="pot" min="0.01" max="1000000" step="any" inputmode="decimal" required><span>BB</span></div>
+            </div>
+            <div><label for="call">需跟注额</label>
+              <div class="field"><input type="number" id="call" min="0" max="1000000" step="any" inputmode="decimal" required><span>BB</span></div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="column results" aria-live="polite">
+        <section class="panel equity">
+          <div class="row"><h2><i data-icon="pie"></i>胜率分析</h2><button class="method" id="method"></button></div>
+          <div class="chart">
+            <div class="donut"><div><strong id="equity"></strong><span>底池权益</span></div></div>
+            <div class="legend" id="legend"></div>
+          </div>
+          <div id="calculation"></div>
+        </section>
+        <section class="panel guidance">
+          <div class="row"><h2><i data-icon="bulb"></i>打法建议</h2><span class="muted">仅供复盘参考</span></div>
+          <div id="advice"></div>
+        </section>
+      </div>
+      <section class="panel distribution">
+        <div class="row"><h2><i data-icon="chart"></i>成牌概率</h2><span id="distInfo" class="muted"></span></div>
+        <div id="bars"></div>
+      </section>
+    </div>
+  </section>
+  <section id="matrix" hidden>
+    <div class="heading"><h1>起手牌表</h1></div>
+    <section class="panel">
+      <div class="row"><h2>169 种起手牌</h2><span class="muted">单挑随机手牌 · 翻前权益</span></div>
+      <p>点击任意组合进入翻前分析。右上方的 s 表示同花，左下方的 o 表示不同花，对角线是口袋对子。</p>
+      <div id="scale"></div>
+      <div id="grid"></div>
+      <p class="muted">每格模拟 12,000 次，显示四舍五入后的权益百分比。进入分析后会增加模拟次数，可调整人数和位置。</p>
+    </section>
+  </section>
+  <section id="cases" hidden>
+    <div class="heading"><h1>经典牌局</h1></div>
+    <div id="examples"></div>
+  </section>
+  <footer>RiverLab <span>·</span> 无限注德州扑克复盘工具 <span>·</span> 所有计算均在本机完成</footer>
+</main>
+<dialog id="picker" aria-labelledby="pickTitle">
+  <div class="row"><h2 id="pickTitle">编辑牌面</h2><button class="close" aria-label="关闭">×</button></div>
+  <div id="slots"></div>
+  <p id="pickTip"></p>
+  <div id="deck"></div>
+  <div class="row pickActions">
+    <button id="clear">清空公共牌</button>
+    <div class="actions"><button class="secondary close">取消</button><button class="primary" id="apply">完成</button></div>
+  </div>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="row"><h2 id="guideTitle">使用说明</h2><button class="close" aria-label="关闭">×</button></div>
+  <h3>怎样复盘一手牌？</h3>
+  <p>点击牌面换牌，或点空位发下一街。公共牌可选 0、3、4 或 5 张。随机发牌会保留当前街、人数、位置和金额，并重新发所有已选的牌。重置回到示例牌局。</p>
+  <h3>独赢、平局和底池权益</h3>
+  <p>独赢指你一人胜出。平局指你与对手并列第一。底池权益是你平均能分得的底池比例，两人平分计一半，三人平分计三分之一。成牌概率按河牌时最好的五张牌分类，皇家同花顺计入同花顺。</p>
+  <h3>对手与计算精度</h3>
+  <p>对手人数指仍在争夺底池的其他玩家。可指定其中一人的两张牌。其余对手从剩余牌中均匀随机发牌，不考虑下注透露的信息。翻牌后至多一名随机对手时枚举所有结果，其他情况模拟 40,000 次，存在抽样误差。翻牌后成牌概率始终精确枚举。</p>
+  <h3>底池与跟注门槛</h3>
+  <p>用大盲注（BB）计价。当前底池包含对手刚下注的筹码，不含你即将跟注的金额。跟注门槛 = 需跟注额 ÷（当前底池 + 需跟注额）。例如底池 30 BB，跟注 10 BB，需要 25% 权益。无需跟注时填 0。</p>
+  <p>跟注后直接摊牌的期望收益（EV）= 底池权益 ×（当前底池 + 需跟注额）− 需跟注额。这是相对于现在弃牌的平均净收益。</p>
+  <h3>怎样理解建议？</h3>
+  <p>建议用简化规则比较直接摊牌收益，并结合位置和牌型。假设没有抽水、边池和后续下注。实际对手的范围、筹码深度与后续行动都会改变决策。位置只影响建议，不改变发牌概率。此工具供学习复盘使用，未求解 GTO 策略。</p>
+</dialog>
+</body>
+</html>
