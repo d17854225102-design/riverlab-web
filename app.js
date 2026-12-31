@@ -109,7 +109,7 @@ function load(data) {
   state = JSON.parse(JSON.stringify(data))
   for (const id of ['position','pot','call']) $(id).value = state[id]
   refresh()
-  if ($('table').hidden) location.hash = 'table'
+  if (location.hash!=='#table') location.hash = 'table'
 }
 $('reset').onclick = () => load(examples[0][2])
 $('minus').onclick = () => {state.opponents--;refresh()}
@@ -221,7 +221,7 @@ function matrix() {
   if (matrixCells.length && !$('matrix').hidden) requestAnimationFrame(matrix)
 }
 function route() {
-  const section = ['#cases','#matrix'].includes(location.hash)?location.hash:'#table'
+  const section = ['#cases','#matrix','#table'].includes(location.hash)?location.hash:'#live'
   document.querySelectorAll('main>section').forEach(el => el.hidden = '#'+el.id!==section)
   document.querySelectorAll('nav a').forEach(el => el.classList.toggle('selected',el.hash===section))
   if (section==='#matrix' && (!$('grid').childElementCount || matrixCells.length)) matrix()
@@ -236,5 +236,7 @@ document.querySelectorAll('header a').forEach(a => {
     }
   }
 })
-load(examples[0][2])
+state = JSON.parse(JSON.stringify(examples[0][2]))
+for (const id of ['position','pot','call']) $(id).value=state[id]
+refresh()
 route()

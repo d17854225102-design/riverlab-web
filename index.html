@@ -3,18 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>RiverLab · 德州扑克牌局分析</title>
+  <title>RiverLab · 德州扑克模拟牌桌</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="live.css">
   <link rel="icon" href="logo.svg">
   <script defer src="poker.js"></script>
   <script defer src="strategy.js"></script>
+  <script defer src="game.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="live.js"></script>
 </head>
 <body>
 <header>
   <div class="wrap bar">
-    <a href="#table" class="brand"><img src="logo.svg" width="38" height="38" alt="">River<span>Lab</span></a>
+    <a href="#live" class="brand"><img src="logo.svg" width="38" height="38" alt="">River<span>Lab</span></a>
     <nav>
+      <a href="#live"><i data-icon="cards"></i>模拟牌桌</a>
       <a href="#table"><i data-icon="chart"></i>牌局分析</a>
       <a href="#matrix"><i data-icon="grid"></i>起手牌表</a>
       <a href="#cases"><i data-icon="stack"></i>经典牌局</a>
@@ -23,6 +27,49 @@
   </div>
 </header>
 <main class="wrap">
+  <section id="live">
+    <div class="heading">
+      <h1>模拟牌桌</h1>
+      <div class="actions">
+        <button class="secondary" id="speed">速度 1×</button>
+        <button class="secondary" id="settings"><i data-icon="sliders"></i>牌桌设置</button>
+        <button class="primary" id="newDeal"><i data-icon="shuffle"></i>换一桌</button>
+      </div>
+    </div>
+    <div class="layout">
+      <div class="column">
+        <section class="surface arena">
+          <div class="row tableInfo"><span id="handNo"></span><span id="roundName"></span></div>
+          <div class="ring">
+            <div class="community">
+              <div id="centerPot"></div>
+              <div id="runout" class="cards"></div>
+              <div id="status" role="status"></div>
+            </div>
+            <div id="seats"></div>
+          </div>
+        </section>
+        <section class="panel play">
+          <div class="row"><h2 id="playTitle"></h2><button id="auto"></button></div>
+          <div id="move"></div>
+        </section>
+      </div>
+      <div class="column">
+        <section class="panel oddsPanel">
+          <div class="row"><h2><i data-icon="pie"></i>实时赔率</h2><span id="precision" class="muted"></span></div>
+          <div id="numbers"></div>
+        </section>
+        <section class="panel readout">
+          <div class="row"><h2><i data-icon="bulb"></i><span id="readTitle">决策参考</span></h2><button id="review">去复盘 <i data-icon="arrow"></i></button></div>
+          <div id="explain"></div>
+        </section>
+      </div>
+      <section class="panel history">
+        <div class="row"><h2><i data-icon="stack"></i>本手记录</h2><span class="muted">单位 BB · 小盲 0.5 / 大盲 1</span></div>
+        <div id="events"></div>
+      </section>
+    </div>
+  </section>
   <section id="table">
     <div class="heading">
       <h1>牌局分析</h1>
@@ -104,6 +151,24 @@
   </section>
   <footer>RiverLab <span>·</span> 无限注德州扑克复盘工具 <span>·</span> 所有计算均在本机完成</footer>
 </main>
+<dialog id="setupLive" aria-labelledby="setupTitle">
+  <div class="row"><h2 id="setupTitle">牌桌设置</h2><button class="close" aria-label="关闭">×</button></div>
+  <form id="config">
+    <label>总人数（含你）<select id="count">
+      <option value="0">随机 2–9 人</option>
+      <option value="2">2 人 · 单挑</option><option value="3">3 人</option><option value="4">4 人</option>
+      <option value="5">5 人</option><option value="6">6 人</option><option value="7">7 人</option>
+      <option value="8">8 人</option><option value="9">9 人</option>
+    </select></label>
+    <label>我的起始筹码（BB）<input id="buyin" type="number" step="0.5" min="1" max="1000" value="100" required></label>
+    <label>对手起始筹码<select id="botStack">
+      <option value="random">随机 20–200 BB</option><option value="equal">和我相同</option>
+      <option value="20">20 BB</option><option value="50">50 BB</option><option value="100">100 BB</option><option value="200">200 BB</option>
+    </select></label>
+    <p>开新桌会结束当前模拟，重新抽取庄位并发牌。选择「下一手」会沿用本桌筹码并轮换庄位，不足 1 BB 的座位自动补回初始筹码。</p>
+    <button class="primary">开新桌并发牌</button>
+  </form>
+</dialog>
 <dialog id="picker" aria-labelledby="pickTitle">
   <div class="row"><h2 id="pickTitle">编辑牌面</h2><button class="close" aria-label="关闭">×</button></div>
   <div id="slots"></div>
@@ -116,6 +181,11 @@
 </dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
   <div class="row"><h2 id="guideTitle">使用说明</h2><button class="close" aria-label="关闭">×</button></div>
+  <h3>怎样模拟牌局？</h3>
+  <p>进入模拟牌桌会随机发牌。轮到你时选择操作，或开启自动跟注，系统会替你过牌或跟注直至本手结束，包括跟到全下。加注金额是本轮投入的总额。点击「换一桌」将按当前设置立即重新开始。筹码仅用于模拟。</p>
+  <h3>怎样看实时赔率？</h3>
+  <p>仅用你的两张牌和已翻开的公共牌估算。底池赔率是当前可争夺底池与需跟注额之比。跟注门槛和期望收益按直接摊牌计算，短筹码按投入上限封顶，多个底池的权益按金额加权。SPR 是跟注后你与筹码最多的在局对手之间的有效后手与可争夺底池之比。</p>
+  <p>未行动者暂按仍在局中计算，不预加他们未来可能跟注的筹码。电脑按自身手牌与价格采取简化策略。估算仍按随机对手，不推断下注范围。模拟结算会分边池，复盘页仅演示单一底池。</p>
   <h3>怎样复盘一手牌？</h3>
   <p>点击牌面换牌，或点空位发下一街。公共牌可选 0、3、4 或 5 张。随机发牌会保留当前街、人数、位置和金额，并重新发所有已选的牌。重置回到示例牌局。</p>
   <h3>独赢、平局和底池权益</h3>

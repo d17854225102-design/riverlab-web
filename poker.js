@@ -56,7 +56,7 @@
   }
 
   const deck = Array.from({length: 52}, (_, i) => i)
-  function analyze({hero, board, opponents, villain = [], samples = 40000}) {
+  function analyze({hero, board, opponents, villain = [], samples = 40000, simulateOnly = false}) {
     const known = [...hero, ...board, ...villain]
     if (hero.length !== 2 || ![0,3,4,5].includes(board.length) || ![0,2].includes(villain.length)
         || new Set(known).size !== known.length || known.some(c => !deck.includes(c))
@@ -65,7 +65,7 @@
     const remaining = deck.filter(c => !known.includes(c))
     const randomPlayers = opponents - villain.length / 2
     const missing = 5 - board.length
-    const exact = missing <= 2 && randomPlayers <= 1
+    const exact = !simulateOnly && missing <= 2 && randomPlayers <= 1
     const me = [...hero, ...board], other = [...villain]
     const dist = Array(9).fill(0)
     let wins = 0, ties = 0, total = 0, shares = 0
@@ -103,7 +103,7 @@
         }
       }
     }
-    if (board.length) runout(0, 2 + board.length)
+    if (board.length && !simulateOnly) runout(0, 2 + board.length)
     if (!exact) {
       // Seeded partial Fisher-Yates. Each trial draws without replacement.
       let seed = known.reduce((s,c) => (s * 53 + c + 1) >>> 0, 7919 + opponents)
@@ -122,7 +122,7 @@
         }
         for (let i = 0; i < missing; i++) me[7 - missing + i] = remaining[i]
         const a = score(me)
-        if (!board.length) dist[category(a)]++
+        if (!board.length || simulateOnly) dist[category(a)]++
         for (let i = 2; i < 7; i++) other[i] = me[i]
         let best = -1, count = 0
         for (let p = 0; p < opponents; p++) {
